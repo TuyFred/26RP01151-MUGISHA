@@ -1,0 +1,102 @@
+{
+  "isoko": {
+    "n_customers": 300,
+    "cluster_sizes": {
+      "0": 63,
+      "1": 87,
+      "2": 60,
+      "3": 90
+    },
+    "silhouette": 0.5403222169819042,
+    "hierarchical_ari": 1.0,
+    "pca_explained_variance_ratio": [
+      0.4560401328832141,
+      0.42338505832539014,
+      0.032884541188471166,
+      0.030239322242822025,
+      0.022354791601432528,
+      0.020822139009337003,
+      0.014274014749332925
+    ],
+    "pca_two_components": 0.8794251912086042,
+    "label_match_with_notebook": true,
+    "notes": {
+      "original_rows": 305,
+      "original_columns": 10,
+      "missing_before": {
+        "CustomerID": 0,
+        "Gender": 0,
+        "Age": 6,
+        "District": 0,
+        "MonthlyIncome_RWF": 8,
+        "VisitsPerMonth": 0,
+        "AvgBasket_RWF": 0,
+        "MoMoPayment_Percent": 0,
+        "Distance_km": 5,
+        "Membership_Months": 0
+      },
+      "duplicate_customer_ids": 5,
+      "rows_after_cleaning": 300,
+      "medians": {
+        "Age": 39.0,
+        "MonthlyIncome_RWF": 285500.0,
+        "VisitsPerMonth": 6.0,
+        "AvgBasket_RWF": 8600.0,
+        "MoMoPayment_Percent": 63.0,
+        "Distance_km": 2.7,
+        "Membership_Months": 29.0
+      },
+      "gender_mode": "Female",
+      "district_mode": "Gasabo"
+    }
+  },
+  "healthcare": {
+    "n_records": 600,
+    "selected_k": 2,
+    "silhouette_by_k": {
+      "2": 0.421,
+      "3": 0.324,
+      "4": 0.299,
+      "5": 0.292,
+      "6": 0.291
+    },
+    "cluster_sizes": {
+      "0": 369,
+      "1": 231
+    },
+    "silhouette": 0.4211506416638729,
+    "hierarchical_ari": 0.5922553004926487,
+    "pca_explained_variance_ratio": [
+      0.6531907168812647,
+      0.17088214326181317,
+      0.07631264744025042,
+      0.05580722772919726,
+      0.03313093538006947,
+      0.010676329307404912
+    ],
+    "pca_two_components": 0.8240728601430779,
+    "label_match_with_notebook": true,
+    "notes": {
+      "original_rows": 600,
+      "original_columns": 8,
+      "missing_before": {
+        "Outpatient_Visits": 0,
+        "Maternal_Visits": 0,
+        "Immunization_Visits": 0,
+        "Malaria_Cases": 0,
+        "Respiratory_Cases": 0,
+        "Medicine_Stockout_Days": 0
+      },
+      "duplicate_rows": 0,
+      "medians": {
+        "Outpatient_Visits": 545.0,
+        "Maternal_Visits": 81.0,
+        "Immunization_Visits": 131.0,
+        "Malaria_Cases": 127.0,
+        "Respiratory_Cases": 87.5,
+        "Medicine_Stockout_Days": 4.2
+      },
+      "rows_after_cleaning": 600
+    }
+  }
+}
