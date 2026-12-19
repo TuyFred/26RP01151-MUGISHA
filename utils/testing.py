@@ -11,15 +11,9 @@ from utils.constants import (
     DISTRICT_OPTIONS,
     GENDER_OPTIONS,
     HEALTH_CLUSTER_NAMES,
-    HEALTH_CLUSTER_TRAITS,
-    HEALTH_COLORS,
-    HEALTH_DISCLOSURE,
     HEALTH_FEATURES,
     HEALTH_REPORT,
     ISOKO_CLUSTER_NAMES,
-    ISOKO_CLUSTER_TRAITS,
-    ISOKO_COLORS,
-    ISOKO_DISCLOSURE,
     ISOKO_FEATURES,
     ISOKO_REPORT,
     MONTH_OPTIONS,
@@ -33,8 +27,7 @@ from utils.loaders import (
     get_isoko_raw,
 )
 from utils.prediction import predict_health, predict_isoko, profile_comparison
-from utils.ui import action_box, result_box, test_panel, test_section, trained_banner
-from utils.visualization import cluster_size_bar, comparison_bar, pca_scatter
+from utils.ui import result_box, test_panel, test_section, trained_banner
 
 
 @st.cache_data(show_spinner=False)
@@ -82,18 +75,12 @@ def verify_health_training() -> dict[str, Any]:
     }
 
 
-def _cluster_legend(names: dict[int, str], traits: dict[int, str]) -> None:
-    for cluster, name in names.items():
-        st.markdown(f"**Cluster {cluster} · {name}** — {traits[cluster]}")
-
-
 def render_isoko_tester() -> None:
     pipeline = get_isoko_pipeline()
     labeled = get_isoko_labeled()
     raw = get_isoko_raw()
     check = verify_isoko_training()
     trained_banner(check["matched"], check["total"], check["ok"])
-    st.caption(ISOKO_DISCLOSURE)
 
     with test_panel("model"):
         test_section("model", "Test 1", "This deployed model", "See if this deployed model matches the notebook.")
@@ -102,27 +89,13 @@ def render_isoko_tester() -> None:
         c2.metric("K-Means", f"k = {ISOKO_REPORT['n_clusters']}")
         c3.metric("Silhouette", f"{ISOKO_REPORT['silhouette']:.3f}")
         c4.metric("Notebook match", f"{check['matched']}/{check['total']}")
-        if check["ok"]:
-            st.success(f"Notebook match: {check['matched']}/{check['total']}")
-        else:
+        if not check["ok"]:
             st.error("Notebook match failed.")
             for err in check.get("errors") or []:
                 st.error(err)
-        left, right = st.columns([1.05, 1])
-        with left:
-            st.plotly_chart(
-                cluster_size_bar(labeled["KMeans_Cluster"], ISOKO_CLUSTER_NAMES, ISOKO_COLORS, "Customers per cluster"),
-                width="stretch",
-            )
-        with right:
-            st.plotly_chart(
-                pca_scatter(labeled, "KMeans_Cluster", ISOKO_CLUSTER_NAMES, ISOKO_COLORS, "Notebook clusters in PCA space"),
-                width="stretch",
-            )
         profile = labeled.groupby("KMeans_Cluster")[ISOKO_FEATURES].mean().round(1)
         profile["Size"] = labeled["KMeans_Cluster"].value_counts().sort_index()
         st.dataframe(profile, width="stretch")
-        _cluster_legend(ISOKO_CLUSTER_NAMES, ISOKO_CLUSTER_TRAITS)
 
     with test_panel("record"):
         test_section("record", "Test 2", "One record", "Change the values, then click Test this record.")
@@ -198,24 +171,8 @@ def render_isoko_tester() -> None:
             r1.metric("Predicted cluster", pred_cluster)
             r2.metric("Segment", pred_name)
             r3.metric("Distance to centre", f"{float(pred['Distance_to_Center']):.2f}")
-            action_box(str(pred["Characteristics"]), str(pred["Recommended_Action"]))
             comparison = profile_comparison(pred, profile, pred_cluster, ISOKO_FEATURES)
             st.dataframe(comparison, width="stretch", hide_index=True)
-            chart_left, chart_right = st.columns(2)
-            with chart_left:
-                st.plotly_chart(comparison_bar(comparison, "This record vs cluster average"), width="stretch")
-            with chart_right:
-                st.plotly_chart(
-                    pca_scatter(
-                        labeled,
-                        "KMeans_Cluster",
-                        ISOKO_CLUSTER_NAMES,
-                        ISOKO_COLORS,
-                        "Where this record sits",
-                        highlight=pred,
-                    ),
-                    width="stretch",
-                )
 
     with test_panel("csv"):
         test_section("csv", "Test 3", "CSV upload", "Upload a file to test many records.")
@@ -253,7 +210,6 @@ def render_health_tester() -> None:
     raw = get_health_raw()
     check = verify_health_training()
     trained_banner(check["matched"], check["total"], check["ok"])
-    st.caption(HEALTH_DISCLOSURE)
 
     with test_panel("model"):
         test_section("model", "Test 1", "This deployed model", "See if this deployed model matches the notebook.")
@@ -262,27 +218,13 @@ def render_health_tester() -> None:
         c2.metric("K-Means", f"k = {HEALTH_REPORT['n_clusters']}")
         c3.metric("Silhouette", f"{HEALTH_REPORT['silhouette']:.3f}")
         c4.metric("Notebook match", f"{check['matched']}/{check['total']}")
-        if check["ok"]:
-            st.success(f"Notebook match: {check['matched']}/{check['total']}")
-        else:
+        if not check["ok"]:
             st.error("Notebook match failed.")
             for err in check.get("errors") or []:
                 st.error(err)
-        left, right = st.columns([1.05, 1])
-        with left:
-            st.plotly_chart(
-                cluster_size_bar(labeled["Cluster"], HEALTH_CLUSTER_NAMES, HEALTH_COLORS, "Facility-months per cluster"),
-                width="stretch",
-            )
-        with right:
-            st.plotly_chart(
-                pca_scatter(labeled, "Cluster", HEALTH_CLUSTER_NAMES, HEALTH_COLORS, "Notebook clusters in PCA space"),
-                width="stretch",
-            )
         profile = labeled.groupby("Cluster")[HEALTH_FEATURES].mean().round(1)
         profile["Size"] = labeled["Cluster"].value_counts().sort_index()
         st.dataframe(profile, width="stretch")
-        _cluster_legend(HEALTH_CLUSTER_NAMES, HEALTH_CLUSTER_TRAITS)
 
     with test_panel("record"):
         test_section("record", "Test 2", "One record", "Change the values, then click Test this record.")
@@ -352,24 +294,8 @@ def render_health_tester() -> None:
             r1.metric("Predicted cluster", pred_cluster)
             r2.metric("Group", pred_name)
             r3.metric("Distance to centre", f"{float(pred['Distance_to_Center']):.2f}")
-            action_box(str(pred["Characteristics"]), str(pred["Recommended_Action"]))
             comparison = profile_comparison(pred, profile, pred_cluster, HEALTH_FEATURES)
             st.dataframe(comparison, width="stretch", hide_index=True)
-            chart_left, chart_right = st.columns(2)
-            with chart_left:
-                st.plotly_chart(comparison_bar(comparison, "This record vs cluster average"), width="stretch")
-            with chart_right:
-                st.plotly_chart(
-                    pca_scatter(
-                        labeled,
-                        "Cluster",
-                        HEALTH_CLUSTER_NAMES,
-                        HEALTH_COLORS,
-                        "Where this record sits",
-                        highlight=pred,
-                    ),
-                    width="stretch",
-                )
 
     with test_panel("csv"):
         test_section("csv", "Test 3", "CSV upload", "Upload a file to test many records.")

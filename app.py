@@ -7,7 +7,7 @@ import streamlit as st
 
 from utils.constants import APP_TITLE
 from utils.testing import render_health_tester, render_isoko_tester
-from utils.ui import apply_page_style, hero, how_to_test, project_card
+from utils.ui import apply_page_style, hero, project_card
 
 st.set_page_config(
     page_title=APP_TITLE,
@@ -24,31 +24,24 @@ if "selected_project" not in st.session_state:
 project = st.session_state.selected_project
 
 if project is None:
-    hero(
-        APP_TITLE,
-        "Open one project, test the trained model, then use Back to open the other project.",
+    st.markdown(
+        """
+        <style>
+            .stApp { background-color: #ECFDF3 !important; }
+            [data-testid="stHeader"] { background: #ECFDF3 !important; }
+        </style>
+        """,
+        unsafe_allow_html=True,
     )
-    how_to_test()
+    hero(APP_TITLE)
     left, right = st.columns(2, gap="large")
     with left:
-        project_card(
-            "1",
-            "Project 1",
-            "Isoko Customer Segmentation",
-            "Group supermarket customers from shopping behaviour so promotions and loyalty offers can match each segment.",
-            ["K-Means k = 4", "300 customers", "Notebook: Question 1"],
-        )
+        project_card("1", "Project 1", "Isoko Customer Segmentation")
         if st.button("Open Project 1", key="open_isoko", width="stretch"):
             st.session_state.selected_project = "isoko"
             st.rerun()
     with right:
-        project_card(
-            "2",
-            "Project 2",
-            "Rwanda Healthcare Facility Clustering",
-            "Group facility-month records by service workload and medicine-supply pressure so support can be targeted.",
-            ["K-Means k = 2", "600 records", "Notebook: Question 2"],
-        )
+        project_card("2", "Project 2", "Rwanda Healthcare Facility Clustering")
         if st.button("Open Project 2", key="open_health", width="stretch"):
             st.session_state.selected_project = "health"
             st.rerun()
